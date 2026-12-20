@@ -29,7 +29,7 @@ pickups.
 15. [Screenshots](#15-screenshots)
 16. [Live Deployment & Demonstration Video](#16-live-deployment--demonstration-video)
 17. [AI-Assisted Development Experience](#17-ai-assisted-development-experience)
-18. [Code0 Contribution Documentation](#18-code0-contribution-documentation)
+18. [AI Development Experience: Code0](#18-ai-development-experience-code0)
 19. [Future Improvements](#19-future-improvements)
 20. [License](#20-license)
 
@@ -438,9 +438,23 @@ FoodBridge was built and refined with the help of an AI coding assistant inside 
 
 ---
 
-## 18. Code0 Contribution Documentation
+## 18. AI Development Experience: Code0
 
-> **Evidence note.** No Code0/Frigga session transcripts, prompt logs or task records were present in this repository at the time of writing. The activities below describe the AI-assisted review that was actually performed *during this finalisation pass*, each tied to real code and with an explicit verification status. They must **not** be read as a claim that an AI autonomously implemented, fixed or tested features. The author should replace/extend these entries with their own Code0 prompts and screenshots from VS Code before submission.
+FoodBridge was developed with the assistance of **Code0**, an AI coding assistant used inside the IDE. Code0 was used during the build-out phase to scaffold and wire up the application, and again during this finalisation pass as a review and documentation assistant. The contributions below are documented as **reported by the project author**, and the resulting artefacts were inspected in this repository where noted.
+
+### 18.1 Code0 contributions during development (reported)
+
+1. **Project scaffolding** — Created the complete project structure with organised `frontend/` (Vite + React + Tailwind) and `backend/` (Express + Mongoose) directories.
+2. **Frontend initialisation** — Initialised the frontend with Vite, React and Tailwind CSS plus the required dependencies, including routing and the React Context (auth/user) setup.
+3. **Backend setup & data modelling** — Set up the backend with Express, Mongoose and JWT authentication, and created the database models with relationships and indexes.
+4. **Authentication system** — Implemented the authentication system with JWT tokens, bcrypt password hashing, protected routes and role-based access control.
+5. **REST API structure** — Established the API endpoint structures following REST conventions, with validation schemas and centralised error handling.
+
+> **Verification note.** The five items above are *reported* Code0 contributions. Their resulting artefacts are **present and inspectable in this repository**: the `frontend/` and `backend/` directory structure, the Vite/React/Tailwind and Express/Mongoose setup, the JWT + bcrypt authentication flow with role-based route guards, and the versioned `/api/v1` REST routes guarded by Zod validators. No Code0 session transcripts or prompt logs exist in the repo, so Code0's own involvement is not independently verifiable from the repository alone.
+
+### 18.2 AI-assisted finalisation review (verified against code)
+
+> The activities below describe the AI-assisted review that was actually performed *during this finalisation pass*, each tied to real code and with an explicit verification status. They must **not** be read as a claim that an AI autonomously implemented, fixed or tested features.
 
 ### Activity 1 — Codebase Understanding & Architecture Analysis
 - **Task performed:** Map the full MERN structure (frontend routes/components, backend routes/controllers/middleware, models, validators) and trace the end-to-end food-rescue request flow.
