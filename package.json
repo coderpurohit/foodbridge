@@ -1,0 +1,11 @@
+{
+  "name": "foodbridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FoodBridge MERN monorepo (frontend + backend) root for Vercel deployment",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ]
+}
