@@ -265,8 +265,8 @@ No paid API key is required to run FoodBridge locally. Optional integrations:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/FoodBridge.git
-cd FoodBridge
+git clone https://github.com/coderpurohit/foodbridge.git
+cd foodbridge
 
 # 2. Install backend dependencies
 cd backend
