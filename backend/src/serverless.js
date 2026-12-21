@@ -1,36 +1,18 @@
 import 'dotenv/config';
-import mongoose from 'mongoose';
 import app from './app.js';
+import { connectDB, sanitizeMongoError } from './config/db.js';
 
-// Vercel (serverless) entry point. Keeps a single cached MongoDB connection
-// across invocations so we don't open a new connection per request.
-let cache = globalThis.__foodbridgeMongo;
-if (!cache) cache = globalThis.__foodbridgeMongo = { conn: null, promise: null };
-
-async function connectDB() {
-  if (cache.conn) return cache.conn;
-  if (!cache.promise) {
-    const uri = process.env.MONGODB_URI;
-    if (!uri) throw new Error('MONGODB_URI is not configured');
-    cache.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  }
-  try {
-    cache.conn = await cache.promise;
-    return cache.conn;
-  } catch (err) {
-    // Don't cache a failed attempt, otherwise this lambda instance would keep
-    // returning 500 forever. Clearing the promise lets the next invocation retry.
-    cache.promise = null;
-    throw err;
-  }
-}
-
+// Vercel (serverless) entry point. connectDB() validates MONGODB_URI, caches the
+// connection across invocations and logs redacted diagnostics on failure.
 export default async function handler(req, res) {
   try {
     await connectDB();
   } catch (err) {
-    console.error('[foodbridge-api] Database connection failed:', err.message);
-    res.status(500).json({ error: 'Database connection failed' });
+    // `diagnostic` is the sanitized reason only (credentials are stripped by
+    // sanitizeMongoError). It lets a misconfiguration be identified from the
+    // response without needing access to Vercel function logs.
+    const diagnostic = sanitizeMongoError(err && err.message);
+    res.status(500).json({ error: 'Database connection failed', diagnostic });
     return;
   }
   return app(req, res);

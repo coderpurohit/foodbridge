@@ -1,6 +1,7 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
+import { connectDB } from './config/db.js';
 import { User } from './models/User.js';
 import { Organization } from './models/Organization.js';
 import { Donation } from './models/Donation.js';
@@ -10,7 +11,7 @@ import { Report } from './models/Report.js';
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/foodbridge';
 
 async function seed() {
-  await mongoose.connect(MONGODB_URI);
+  await connectDB(MONGODB_URI);
   console.log('Connected to MongoDB for seeding...');
 
   await Promise.all([
