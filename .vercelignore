@@ -5,3 +5,7 @@ dist
 .trae
 .log
 .figma
+.env
+.env.*
+!.env.example
+.vercel
