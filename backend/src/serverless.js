@@ -14,14 +14,22 @@ async function connectDB() {
     if (!uri) throw new Error('MONGODB_URI is not configured');
     cache.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
   }
-  cache.conn = await cache.promise;
-  return cache.conn;
+  try {
+    cache.conn = await cache.promise;
+    return cache.conn;
+  } catch (err) {
+    // Don't cache a failed attempt, otherwise this lambda instance would keep
+    // returning 500 forever. Clearing the promise lets the next invocation retry.
+    cache.promise = null;
+    throw err;
+  }
 }
 
 export default async function handler(req, res) {
   try {
     await connectDB();
   } catch (err) {
+    console.error('[foodbridge-api] Database connection failed:', err.message);
     res.status(500).json({ error: 'Database connection failed' });
     return;
   }

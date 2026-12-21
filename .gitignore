@@ -36,6 +36,7 @@ Thumbs.db
 
 # Vercel local project link
 .vercel/
+.vc-cache/
 
 # Local npm cache (used during dependency repair)
 .npm-cache-tmp/
