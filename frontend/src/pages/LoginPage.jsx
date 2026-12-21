@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { authApi } from '../services/api';
 import { z } from 'zod';
 import { HeartHandshake, UtensilsCrossed } from 'lucide-react';
 
@@ -40,6 +41,9 @@ export default function LoginPage({ forcedRole }) {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendInfo, setResendInfo] = useState('');
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -80,9 +84,24 @@ export default function LoginPage({ forcedRole }) {
     else navigate('/donor');
   };
 
+  const handleResend = async () => {
+    setResending(true);
+    setResendInfo('');
+    try {
+      const res = await authApi.resendVerification(form.email);
+      setResendInfo(res.message);
+    } catch (err) {
+      setResendInfo(err.message);
+    } finally {
+      setResending(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setNeedsVerification(false);
+    setResendInfo('');
     const parsed = loginSchema.safeParse(form);
     if (!parsed.success) {
       setError(parsed.error.errors[0]?.message || 'Invalid input');
@@ -94,7 +113,11 @@ export default function LoginPage({ forcedRole }) {
       const user = await login(parsed.data.email, parsed.data.password);
       redirectByRole(user.role);
     } catch (err) {
-      setError(err.message || 'Login failed. Please check your credentials.');
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        setNeedsVerification(true);
+      } else {
+        setError(err.message || 'Login failed. Please check your credentials.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -134,6 +157,24 @@ export default function LoginPage({ forcedRole }) {
           {error && (
             <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
               {error}
+            </div>
+          )}
+
+          {needsVerification && (
+            <div className="mb-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 space-y-3">
+              <p>
+                Your email isn&apos;t verified yet. Please click the verification link we emailed
+                you before signing in.
+              </p>
+              {resendInfo && <p className="text-xs text-amber-800">{resendInfo}</p>}
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending}
+                className="w-full py-2 px-4 rounded-lg border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100 disabled:opacity-60 transition"
+              >
+                {resending ? 'Sending...' : 'Resend verification email'}
+              </button>
             </div>
           )}
 

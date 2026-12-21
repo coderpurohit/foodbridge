@@ -5,7 +5,14 @@ import { User } from '../models/User.js';
 import { Organization } from '../models/Organization.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendPasswordResetEmail } from '../utils/mailer.js';
+import { sendPasswordResetEmail, sendVerificationEmail } from '../utils/mailer.js';
+
+const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+const getFrontendBase = () =>
+  (process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'http://localhost:5173')
+    .split(',')[0]
+    .trim();
 
 const signToken = (user) => {
   return jwt.sign(
@@ -20,6 +27,8 @@ const sanitizeUser = (user) => {
   delete obj.passwordHash;
   delete obj.resetPasswordToken;
   delete obj.resetPasswordExpires;
+  delete obj.emailVerificationToken;
+  delete obj.emailVerificationExpires;
   return obj;
 };
 
@@ -45,6 +54,9 @@ export const register = asyncHandler(async (req, res) => {
     organizationId = org._id;
   }
 
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
   const user = await User.create({
     name: name.trim(),
     email: email.toLowerCase().trim(),
@@ -53,15 +65,36 @@ export const register = asyncHandler(async (req, res) => {
     passwordHash,
     organization: organizationId,
     verificationStatus: role === 'ngo' ? 'pending' : 'verified',
+    isEmailVerified: false,
+    emailVerificationToken: hashedToken,
+    emailVerificationExpires: new Date(Date.now() + VERIFICATION_TTL_MS),
   });
 
-  const populatedUser = await User.findById(user._id).populate('organization');
-  const token = signToken(populatedUser);
+  const verifyUrl = `${getFrontendBase()}/verify-email?token=${rawToken}`;
 
-  res.status(201).json({
-    token,
-    user: sanitizeUser(populatedUser),
-  });
+  let emailResult = { sent: false, reason: 'smtp_not_configured' };
+  try {
+    emailResult = await sendVerificationEmail({ to: user.email, name: user.name, verifyUrl });
+  } catch (err) {
+    console.error('Verification email send failed:', err.message);
+    emailResult = { sent: false, reason: 'smtp_send_failed', error: err.message };
+  }
+
+  const payload = {
+    requiresEmailVerification: true,
+    emailSent: emailResult.sent,
+    email: user.email,
+    message: emailResult.sent
+      ? `Almost there! We've emailed a verification link to ${user.email}. Verify your email to activate your account.`
+      : `Your account was created, but the verification email could not be sent (${emailResult.reason}). Use "Resend verification email" once the mail service is available.`,
+  };
+
+  if (!emailResult.sent && process.env.NODE_ENV !== 'production') {
+    payload.verifyUrl = `/verify-email?token=${rawToken}`;
+    payload.devVerifyToken = rawToken;
+  }
+
+  res.status(201).json(payload);
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -78,6 +111,17 @@ export const login = asyncHandler(async (req, res) => {
   const isMatch = await bcrypt.compare(password, user.passwordHash);
   if (!isMatch) {
     throw new AppError('Invalid email or password.', 401);
+  }
+
+  // Only accounts with an explicit `false` are blocked; legacy accounts hydrate
+  // to the schema default (true), so no data migration is required.
+  if (user.isEmailVerified === false) {
+    throw new AppError(
+      'Please verify your email address before signing in. Check your inbox for the verification link.',
+      403,
+      null,
+      'EMAIL_NOT_VERIFIED'
+    );
   }
 
   const token = signToken(user);
@@ -140,9 +184,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
   await user.save({ validateBeforeSave: false });
 
-  const frontendBase = (process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'http://localhost:5173')
-    .split(',')[0]
-    .trim();
+  const frontendBase = getFrontendBase();
   const fullResetUrl = `${frontendBase}/reset-password?token=${rawToken}`;
 
   let emailResult = { sent: false };
@@ -202,6 +244,68 @@ export const resetPassword = asyncHandler(async (req, res) => {
   await user.save();
 
   res.json({ message: 'Password has been reset successfully. You can now log in.' });
+});
+
+export const verifyEmail = asyncHandler(async (req, res) => {
+  const { token } = req.body;
+  const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+  const user = await User.findOne({
+    emailVerificationToken: hashedToken,
+    emailVerificationExpires: { $gt: new Date() },
+  }).select('+emailVerificationToken +emailVerificationExpires');
+
+  if (!user) {
+    throw new AppError(
+      'This verification link is invalid or has expired. Please request a new one.',
+      400
+    );
+  }
+
+  user.isEmailVerified = true;
+  user.emailVerificationToken = undefined;
+  user.emailVerificationExpires = undefined;
+  await user.save({ validateBeforeSave: false });
+
+  res.json({ verified: true, message: 'Your email has been verified. You can now sign in.' });
+});
+
+export const resendVerification = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  const user = await User.findOne({ email: email.toLowerCase().trim() });
+
+  // Generic response either way so the endpoint can't be used to enumerate accounts.
+  const payload = {
+    message: 'If an unverified account exists for that email, a new verification link has been sent.',
+  };
+
+  if (!user || user.isEmailVerified) {
+    return res.json(payload);
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  user.emailVerificationToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+  user.emailVerificationExpires = new Date(Date.now() + VERIFICATION_TTL_MS);
+  await user.save({ validateBeforeSave: false });
+
+  const verifyUrl = `${getFrontendBase()}/verify-email?token=${rawToken}`;
+
+  let emailResult = { sent: false, reason: 'smtp_not_configured' };
+  try {
+    emailResult = await sendVerificationEmail({ to: user.email, name: user.name, verifyUrl });
+  } catch (err) {
+    console.error('Verification email resend failed:', err.message);
+    emailResult = { sent: false, reason: 'smtp_send_failed', error: err.message };
+  }
+
+  payload.emailSent = emailResult.sent;
+
+  if (!emailResult.sent && process.env.NODE_ENV !== 'production') {
+    payload.verifyUrl = `/verify-email?token=${rawToken}`;
+    payload.devVerifyToken = rawToken;
+  }
+
+  res.json(payload);
 });
 
 export const submitNgoVerification = asyncHandler(async (req, res) => {

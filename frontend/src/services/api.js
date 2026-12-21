@@ -18,18 +18,23 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const data = error.response?.data || {};
     const message =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      error.message ||
-      'Something went wrong';
-    return Promise.reject(new Error(message));
+      data.error || data.message || error.message || 'Something went wrong';
+    const normalized = new Error(message);
+    normalized.status = error.response?.status;
+    normalized.code = data.code;
+    normalized.data = data;
+    return Promise.reject(normalized);
   }
 );
 
 export const authApi = {
   login: (data) => api.post('/auth/login', data).then((r) => r.data),
   register: (data) => api.post('/auth/register', data).then((r) => r.data),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }).then((r) => r.data),
+  resendVerification: (email) =>
+    api.post('/auth/resend-verification', { email }).then((r) => r.data),
   me: () => api.get('/auth/me').then((r) => r.data),
   updateProfile: (data) => api.patch('/auth/profile', data).then((r) => r.data),
   forgotPassword: (email) => api.post('/auth/forgot-password', { email }).then((r) => r.data),
@@ -70,7 +75,13 @@ export const reportApi = {
 
 export const organizationApi = {
   list: (params = {}) => api.get('/organizations', { params }).then((r) => r.data),
-  nearbyPlaces: (params = {}) => api.get('/organizations/nearby-places', { params }).then((r) => r.data),
+  // A unique `_ts` makes every live-NGO search a distinct URL, so the browser can
+  // never answer with "304 Not Modified" and reuse a stale (e.g. old
+  // OpenStreetMap) result instead of the current Google Places response.
+  nearbyPlaces: (params = {}) =>
+    api
+      .get('/organizations/nearby-places', { params: { ...params, _ts: Date.now() } })
+      .then((r) => r.data),
 };
 
 export const geoApi = {

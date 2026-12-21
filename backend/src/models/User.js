@@ -46,6 +46,12 @@ const userSchema = new Schema(
       enum: ['pending', 'verified', 'rejected'],
       default: 'pending',
     },
+    // Defaults to true so accounts created before email verification existed are
+    // not locked out. New signups explicitly set this to false in the register flow.
+    isEmailVerified: {
+      type: Boolean,
+      default: true,
+    },
     profile: {
       bio: { type: String, maxlength: [500, 'Bio cannot exceed 500 characters'] },
       website: { type: String, match: [/^https?:\/\//i, 'Please provide a valid URL'] },
@@ -53,6 +59,8 @@ const userSchema = new Schema(
     },
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
+    emailVerificationToken: { type: String, select: false },
+    emailVerificationExpires: { type: Date, select: false },
     createdAt: {
       type: Date,
       default: Date.now,

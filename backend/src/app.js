@@ -8,6 +8,16 @@ import path from 'path';
 
 const app = express();
 
+// API responses are dynamic and per-user, so a browser must never reuse a
+// stale copy. Express enables ETag by default, which made browsers revalidate
+// GET requests with If-None-Match and receive "304 Not Modified" — serving the
+// previously cached JSON (e.g. old OpenStreetMap results) instead of fresh data.
+app.set('etag', false);
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 // Basic security middleware
 app.use(helmet());
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
@@ -67,7 +77,9 @@ app.use((err, req, res, next) => {
   console.error('ERROR:', err.message, err.stack);
   const statusCode = err.statusCode || 500;
   const message = err.message || 'Internal Server Error';
-  res.status(statusCode).json({ error: message });
+  const payload = { error: message };
+  if (err.code) payload.code = err.code;
+  res.status(statusCode).json(payload);
 });
 
 export default app;

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import app from '../src/app.js';
+import { User } from '../src/models/User.js';
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/foodbridge';
 
@@ -136,6 +137,45 @@ describe('FoodBridge API Integration Tests', () => {
       });
     expect(res.statusCode).toBe(200);
     expect(res.body.user.organization.registrationNumber).toBe('NGO-KA-2024-0891');
+  });
+
+  test('New signups must verify their email before they can log in', async () => {
+    const email = `verify_${Date.now()}@foodbridge.test`;
+
+    const regRes = await request(app).post('/api/v1/auth/register').send({
+      name: 'Verify Tester',
+      email,
+      phone: '9876500011',
+      role: 'donor',
+      password: 'Password@123',
+    });
+    expect(regRes.statusCode).toBe(201);
+    expect(regRes.body.requiresEmailVerification).toBe(true);
+    expect(regRes.body.token).toBeUndefined();
+
+    const blocked = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email, password: 'Password@123' });
+    expect(blocked.statusCode).toBe(403);
+    expect(blocked.body.code).toBe('EMAIL_NOT_VERIFIED');
+
+    // Without SMTP configured, non-production returns the token so the full flow
+    // can be verified in CI. With SMTP configured, the link is emailed instead.
+    if (regRes.body.devVerifyToken) {
+      const verified = await request(app)
+        .post('/api/v1/auth/verify-email')
+        .send({ token: regRes.body.devVerifyToken });
+      expect(verified.statusCode).toBe(200);
+      expect(verified.body.verified).toBe(true);
+
+      const ok = await request(app)
+        .post('/api/v1/auth/login')
+        .send({ email, password: 'Password@123' });
+      expect(ok.statusCode).toBe(200);
+      expect(ok.body.user.isEmailVerified).toBe(true);
+    }
+
+    await User.deleteOne({ email });
   });
 });
 

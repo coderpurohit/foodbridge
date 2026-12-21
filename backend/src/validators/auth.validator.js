@@ -77,6 +77,14 @@ export const resetPasswordSchema = z.object({
   newPassword: strongPasswordSchema,
 });
 
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(10, 'Invalid verification token'),
+});
+
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Please provide a valid email address'),
+});
+
 export const ngoVerificationRequestSchema = z.object({
   organizationName: z.string().trim().min(2, 'Organization name is required'),
   registrationNumber: z.string().trim().min(3, 'Registration number is required'),

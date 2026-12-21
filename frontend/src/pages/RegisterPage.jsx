@@ -1,8 +1,9 @@
 ﻿import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { authApi } from '../services/api';
 import { z } from 'zod';
-import { Check, X } from 'lucide-react';
+import { Check, X, Mail, MailCheck, AlertCircle } from 'lucide-react';
 
 const BLOCKED_EMAIL_DOMAINS = new Set([
   'example.com',
@@ -69,12 +70,28 @@ export default function RegisterPage({ forcedRole }) {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [resending, setResending] = useState(false);
   const navigate = useNavigate();
   const { register } = useAuth();
 
   const handlePhoneChange = (e) => {
     const cleaned = e.target.value.replace(/[^\d+\s-]/g, '').slice(0, 14);
     setForm({ ...form, phone: cleaned });
+  };
+
+  const handleResend = async () => {
+    if (!pending?.email) return;
+    setResending(true);
+    setPending((prev) => ({ ...prev, resendMessage: '', resendError: '' }));
+    try {
+      const res = await authApi.resendVerification(pending.email);
+      setPending((prev) => ({ ...prev, resendMessage: res.message }));
+    } catch (err) {
+      setPending((prev) => ({ ...prev, resendError: err.message }));
+    } finally {
+      setResending(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -88,11 +105,15 @@ export default function RegisterPage({ forcedRole }) {
 
     setSubmitting(true);
     try {
-      const user = await register({
+      const result = await register({
         ...parsed.data,
         organizationType: parsed.data.role,
       });
-      navigate(user.role === 'ngo' ? '/ngo' : '/donor');
+      if (result.requiresEmailVerification) {
+        setPending(result);
+      } else if (result.user) {
+        navigate(result.user.role === 'ngo' ? '/ngo' : '/donor');
+      }
     } catch (err) {
       setError(err.message || 'Registration failed.');
     } finally {
@@ -102,6 +123,62 @@ export default function RegisterPage({ forcedRole }) {
 
   const roleLabel = form.role === 'ngo' ? 'Partner NGO' : 'Food Donor';
   const loginLink = form.role === 'ngo' ? '/ngo/login' : '/donor/login';
+
+  if (pending) {
+    return (
+      <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-lg p-8 max-w-md w-full text-center">
+          <div className="w-12 h-12 rounded-2xl bg-teal-50 text-primary flex items-center justify-center mx-auto mb-4">
+            <MailCheck className="w-6 h-6" />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 mb-1">Verify your email</h2>
+          <p className="text-sm text-slate-600 mb-4">{pending.message}</p>
+
+          {!pending.emailSent && (
+            <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2 text-left">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                We couldn&apos;t reach the mail server just now, so the verification email may not
+                have arrived. Use the button below to try again.
+              </span>
+            </div>
+          )}
+
+          {pending.verifyUrl && (
+            <Link
+              to={pending.verifyUrl}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-white font-semibold hover:bg-secondary transition mb-3"
+            >
+              Open verification link (local dev)
+            </Link>
+          )}
+
+          {pending.resendMessage && (
+            <p className="mb-3 text-xs text-emerald-700">{pending.resendMessage}</p>
+          )}
+          {pending.resendError && (
+            <p className="mb-3 text-xs text-rose-700">{pending.resendError}</p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resending}
+            className="w-full py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 disabled:opacity-60 transition"
+          >
+            {resending ? 'Sending...' : 'Resend verification email'}
+          </button>
+
+          <p className="mt-6 text-sm text-slate-600">
+            Already verified?{' '}
+            <Link to={loginLink} className="font-semibold text-primary hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12">

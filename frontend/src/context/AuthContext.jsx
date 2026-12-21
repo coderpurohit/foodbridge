@@ -47,10 +47,13 @@ export function AuthProvider({ children }) {
 
   const register = async (userData) => {
     const data = await authApi.register(userData);
-    localStorage.setItem('foodbridge_token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
+    // Registration now requires email verification, so no token is issued yet.
+    if (data.token) {
+      localStorage.setItem('foodbridge_token', data.token);
+      setToken(data.token);
+      setUser(data.user);
+    }
+    return data;
   };
 
   const logout = () => {
