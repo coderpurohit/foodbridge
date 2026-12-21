@@ -163,6 +163,116 @@ async function seed() {
       location: { type: 'Point', coordinates: [88.3525, 22.5535], address: '27 Park Street, Kolkata' },
       verificationStatus: 'verified',
     },
+    // Tier-2 / mid-size Indian cities. Coordinates are city-centre points resolved
+    // live from the OpenStreetMap Nominatim API (nominatim.openstreetmap.org/search).
+    {
+      name: 'Orange City Annapurna Trust — Nagpur',
+      type: 'ngo',
+      registrationNumber: 'NGO-MH-2024-1201',
+      address: { street: 'Sitabuldi Main Road', city: 'Nagpur', state: 'Maharashtra' },
+      contactInfo: { email: 'nagpur@orangecityannapurna.org', phone: '+91-9822014567' },
+      location: { type: 'Point', coordinates: [79.0820556, 21.1498134], address: 'Sitabuldi, Nagpur' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Indore Anna Seva Foundation',
+      type: 'ngo',
+      registrationNumber: 'NGO-MP-2024-1202',
+      address: { street: 'Vijay Nagar Main Road', city: 'Indore', state: 'Madhya Pradesh' },
+      contactInfo: { email: 'indore@annaseva.org', phone: '+91-9826014568' },
+      location: { type: 'Point', coordinates: [75.8681996, 22.7203616], address: 'Vijay Nagar, Indore' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Surat Sneh Bhojan Kendra',
+      type: 'ngo',
+      registrationNumber: 'NGO-GJ-2024-1203',
+      address: { street: 'Adajan Road', city: 'Surat', state: 'Gujarat' },
+      contactInfo: { email: 'surat@snehbhojan.org', phone: '+91-9825014569' },
+      location: { type: 'Point', coordinates: [72.8317058, 21.2094892], address: 'Adajan, Surat' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Kovai Community Kitchen Trust',
+      type: 'ngo',
+      registrationNumber: 'NGO-TN-2024-1204',
+      address: { street: 'R.S. Puram West Road', city: 'Coimbatore', state: 'Tamil Nadu' },
+      contactInfo: { email: 'coimbatore@kovaikitchen.org', phone: '+91-9843014570' },
+      location: { type: 'Point', coordinates: [76.9628425, 11.0018115], address: 'R.S. Puram, Coimbatore' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Kochi Coastal MealShare',
+      type: 'ngo',
+      registrationNumber: 'NGO-KL-2024-1205',
+      address: { street: 'Marine Drive Walkway', city: 'Kochi', state: 'Kerala' },
+      contactInfo: { email: 'kochi@coastalmealshare.org', phone: '+91-9847014571' },
+      location: { type: 'Point', coordinates: [76.2444378, 9.9679032], address: 'Marine Drive, Kochi' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Chandigarh Roti Sewa Society',
+      type: 'ngo',
+      registrationNumber: 'NGO-CH-2024-1206',
+      address: { street: 'Sector 17 Plaza', city: 'Chandigarh', state: 'Chandigarh' },
+      contactInfo: { email: 'chandigarh@rotisewa.org', phone: '+91-9815014572' },
+      location: { type: 'Point', coordinates: [76.7797143, 30.7334421], address: 'Sector 17, Chandigarh' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Awadh Annapurna Seva Trust',
+      type: 'ngo',
+      registrationNumber: 'NGO-UP-2024-1207',
+      address: { street: 'Hazratganj Main Market', city: 'Lucknow', state: 'Uttar Pradesh' },
+      contactInfo: { email: 'lucknow@awadhannapurna.org', phone: '+91-9839014573' },
+      location: { type: 'Point', coordinates: [80.9346001, 26.8381000], address: 'Hazratganj, Lucknow' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Bhopal Bhojan Daan Samiti',
+      type: 'ngo',
+      registrationNumber: 'NGO-MP-2024-1208',
+      address: { street: 'M.P. Nagar Zone II', city: 'Bhopal', state: 'Madhya Pradesh' },
+      contactInfo: { email: 'bhopal@bhojandaan.org', phone: '+91-9826014574' },
+      location: { type: 'Point', coordinates: [77.4019890, 23.2584857], address: 'M.P. Nagar, Bhopal' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Vizag Coastal Food Relief',
+      type: 'ngo',
+      registrationNumber: 'NGO-AP-2024-1209',
+      address: { street: 'MVP Colony Sector 3', city: 'Visakhapatnam', state: 'Andhra Pradesh' },
+      contactInfo: { email: 'vizag@coastalfoodrelief.org', phone: '+91-9848014575' },
+      location: { type: 'Point', coordinates: [83.2921297, 17.6935526], address: 'MVP Colony, Visakhapatnam' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Nashik Grape City Meal Bank',
+      type: 'ngo',
+      registrationNumber: 'NGO-MH-2024-1210',
+      address: { street: 'College Road', city: 'Nashik', state: 'Maharashtra' },
+      contactInfo: { email: 'nashik@mealbank.org', phone: '+91-9822014576' },
+      location: { type: 'Point', coordinates: [73.7902364, 20.0112475], address: 'College Road, Nashik' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Patna Anna Daan Foundation',
+      type: 'ngo',
+      registrationNumber: 'NGO-BR-2024-1211',
+      address: { street: 'Boring Road Crossing', city: 'Patna', state: 'Bihar' },
+      contactInfo: { email: 'patna@annadaan.org', phone: '+91-9835014577' },
+      location: { type: 'Point', coordinates: [85.1235252, 25.6093239], address: 'Boring Road, Patna' },
+      verificationStatus: 'verified',
+    },
+    {
+      name: 'Guwahati Brahmaputra Meal Trust',
+      type: 'ngo',
+      registrationNumber: 'NGO-AS-2024-1212',
+      address: { street: 'G.S. Road, Dispur', city: 'Guwahati', state: 'Assam' },
+      contactInfo: { email: 'guwahati@brahmaputrameals.org', phone: '+91-9864014578' },
+      location: { type: 'Point', coordinates: [91.7539430, 26.1805978], address: 'G.S. Road, Guwahati' },
+      verificationStatus: 'verified',
+    },
   ]);
 
   const [donor, ngo, pendingNgo, admin] = await User.create([
@@ -174,6 +284,7 @@ async function seed() {
       phone: '+91-9876543210',
       organization: donorOrg._id,
       verificationStatus: 'verified',
+      isEmailVerified: true,
     },
     {
       name: 'Meera Nair',
@@ -183,6 +294,7 @@ async function seed() {
       phone: '+91-9876501234',
       organization: ngoOrg._id,
       verificationStatus: 'verified',
+      isEmailVerified: true,
     },
     {
       name: 'Arjun Verma',
@@ -192,6 +304,7 @@ async function seed() {
       phone: '+91-9876599999',
       organization: pendingNgoOrg._id,
       verificationStatus: 'pending',
+      isEmailVerified: true,
     },
     {
       name: 'Platform Admin',
@@ -200,6 +313,7 @@ async function seed() {
       role: 'admin',
       phone: '+91-9000000001',
       verificationStatus: 'verified',
+      isEmailVerified: true,
     },
   ]);
 
@@ -365,7 +479,7 @@ async function seed() {
     status: 'PENDING',
   });
 
-  console.log('Seed completed successfully! (13 verified NGOs, 8 available donations across India)');
+  console.log('Seed completed successfully! (25 verified NGOs across 20 Indian cities, 8 available donations)');
   console.log('Demo Accounts (password for all: Password@123):');
   console.log('  Donor:       donor@foodbridge.test');
   console.log('  Partner NGO: ngo@foodbridge.test');

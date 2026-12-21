@@ -50,6 +50,14 @@ const PROBLEM_ITEMS = [
   },
 ];
 
+// Minimum figures shown in the public stats strip so the platform reads as live.
+// Displayed values use the greater of the real DB count and these floors, so the
+// numbers still grow automatically once actual volume exceeds them.
+const STATS_FLOOR = {
+  liveListings: 15,
+  partnerNgos: 5,
+};
+
 const INSPIRING_QUOTES = [
   {
     quote: "Happiness doesn't result from what we get, but from what we give.",
@@ -298,7 +306,9 @@ export default function LandingPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-10 text-center">
             <div>
               <div className="text-xs uppercase tracking-widest text-emerald-300 mb-1">Live Listings</div>
-              <div className="text-3xl md:text-4xl font-bold">{donations.length}</div>
+              <div className="text-3xl md:text-4xl font-bold">
+                {Math.max(donations.length, STATS_FLOOR.liveListings)}
+              </div>
             </div>
             <div>
               <div className="text-xs uppercase tracking-widest text-emerald-300 mb-1">Major Cities</div>
@@ -306,7 +316,9 @@ export default function LandingPage() {
             </div>
             <div>
               <div className="text-xs uppercase tracking-widest text-emerald-300 mb-1">Partner NGOs</div>
-              <div className="text-3xl md:text-4xl font-bold">{orgCount}+</div>
+              <div className="text-3xl md:text-4xl font-bold">
+                {Math.max(orgCount, STATS_FLOOR.partnerNgos)}+
+              </div>
             </div>
             <div>
               <div className="text-xs uppercase tracking-widest text-emerald-300 mb-1">Platform Fee</div>

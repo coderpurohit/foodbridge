@@ -31,6 +31,14 @@ const DONOR_SCENES = [
   },
 ];
 
+// Quick-search chips shown above the NGO finder: the 8 major metros plus
+// mid-size (Tier-2) cities the OpenStreetMap live search covers well.
+const NGO_CITY_FILTERS = [
+  'Pune', 'Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Chennai', 'Jaipur', 'Kolkata',
+  'Nagpur', 'Indore', 'Surat', 'Coimbatore', 'Kochi', 'Chandigarh',
+  'Lucknow', 'Bhopal', 'Visakhapatnam', 'Nashik', 'Patna', 'Guwahati',
+];
+
 export default function DonorDashboard() {
   const { user } = useAuth();
   const [donations, setDonations] = useState([]);
@@ -75,10 +83,11 @@ export default function DonorDashboard() {
     setError('');
     try {
       const ngoParams = { type: 'ngo', verificationStatus: 'verified' };
+      // Location is used only to compute "km away" and sort nearest-first —
+      // no hard radius cap, so every registered Partner NGO stays discoverable.
       if (coords) {
         ngoParams.lat = coords.lat;
         ngoParams.lng = coords.lng;
-        ngoParams.radiusKm = 50;
       }
       const [donRes, resRes, ngoRes] = await Promise.all([
         donationApi.list({ mine: 'true', limit: 50 }),
@@ -105,7 +114,7 @@ export default function DonorDashboard() {
     setLocating(true);
     setError('');
     try {
-      const mapRes = await organizationApi.nearbyPlaces({ address: query, radius: 15000 });
+      const mapRes = await organizationApi.nearbyPlaces({ address: query, radius: 25000 });
       setLiveMapNgos(mapRes.places || []);
       setMapProvider(mapRes.provider || '');
       setResolvedCity(mapRes.city || query);
@@ -134,7 +143,7 @@ export default function DonorDashboard() {
           const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           setUserCoords(coords);
           const [mapRes] = await Promise.all([
-            organizationApi.nearbyPlaces({ lat: coords.lat, lng: coords.lng, radius: 12000 }),
+            organizationApi.nearbyPlaces({ lat: coords.lat, lng: coords.lng, radius: 20000 }),
             loadData(coords),
           ]);
           setLiveMapNgos(mapRes.places || []);
@@ -414,8 +423,8 @@ export default function DonorDashboard() {
               </form>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-medium text-slate-500 mr-1">Major Cities:</span>
-                {['Pune', 'Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Chennai'].map((city) => (
+                <span className="text-[11px] font-medium text-slate-500 mr-1">Cities:</span>
+                {NGO_CITY_FILTERS.map((city) => (
                   <button
                     key={city}
                     type="button"
@@ -477,7 +486,7 @@ export default function DonorDashboard() {
             {nearbyNgos.length > 0 && (
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Registered FoodBridge Partner NGOs {userCoords ? '(within 50 km)' : ''}
+                  Registered FoodBridge Partner NGOs {userCoords ? '(nearest first)' : '(across India)'}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {nearbyNgos.map((org) => (
