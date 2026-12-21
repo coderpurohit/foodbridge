@@ -7,5 +7,11 @@
   "workspaces": [
     "backend",
     "frontend"
-  ]
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "4.71.1"
+  }
 }
